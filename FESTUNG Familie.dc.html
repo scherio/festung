@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:#FFFFFF; }
+  ::selection { background:#3E7BC2; color:#FFFFFF; }
+  a { color:#3E7BC2; }
+  a:hover { color:#21497F; }
+  @keyframes fest-rise { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:translateY(0); } }
+  @keyframes fest-rise-sm { from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:translateY(0); } }
+  @keyframes fest-left { from{ opacity:0; transform:translateX(-34px); } to{ opacity:1; transform:translateX(0); } }
+  @keyframes fest-right { from{ opacity:0; transform:translateX(34px); } to{ opacity:1; transform:translateX(0); } }
+  @keyframes fest-fade { from{ opacity:0; } to{ opacity:1; } }
+  @keyframes fest-marquee { from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @keyframes fest-breathe { 0%,100%{ transform:translate(-50%,-50%) scale(0.92); opacity:0.55; } 50%{ transform:translate(-50%,-50%) scale(1.08); opacity:0.9; } }
+  @keyframes fest-draw-kf { to { stroke-dashoffset:0; } }
+  .fest-draw { stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:fest-draw-kf var(--dur,1.4s) cubic-bezier(.6,.02,.2,1) var(--del,0s) forwards; }
+  .fest-star { opacity:0; transform-box:fill-box; transform-origin:center; animation:fest-twinkle 3.4s ease-in-out var(--del,0s) infinite; }
+  @keyframes fest-twinkle { 0%{ opacity:0; transform:scale(0.3) rotate(-25deg); } 14%{ opacity:1; transform:scale(1) rotate(0deg); } 46%{ opacity:0.45; transform:scale(0.8) rotate(0deg); } 100%{ opacity:1; transform:scale(1) rotate(0deg); } }
+  .fest-underline { background-image:linear-gradient(currentColor,currentColor); background-position:0 100%; background-repeat:no-repeat; background-size:0% 1.5px; transition:background-size .45s cubic-bezier(.2,.7,.2,1); }
+  .fest-underline:hover { background-size:100% 1.5px; }
+</style>
+</helmet>
+
+<div ref="{{ rootRef }}" style="position:relative; background:#FFFFFF; color:#14283F; min-height:100vh; font-family:'Hanken Grotesk',sans-serif; --bg:#FFFFFF; --ink:#14283F; --pine:#3E7BC2; --pine-deep:#21497F; --accent:#7CB2EA; --muted:#5C6B7E; --line:rgba(20,40,63,0.12); --card:#F5F9FE; overflow-x:hidden; -webkit-font-smoothing:antialiased;">
+
+  <div aria-hidden="true" style="position:fixed; inset:0; z-index:60; pointer-events:none; opacity:0.05; mix-blend-mode:multiply; background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/></filter><rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/></svg>');"></div>
+
+  <div style="position:fixed; top:0; left:0; right:0; height:3px; z-index:70; background:transparent; pointer-events:none;">
+    <div data-progress style="height:100%; width:0%; background:var(--accent); transform-origin:left;"></div>
+  </div>
+
+  <!-- nav dots (home only) -->
+  <sc-if value="{{ showDots }}" hint-placeholder-val="{{ true }}">
+  <div style="position:fixed; right:36px; top:50%; transform:translateY(-50%); z-index:45; display:flex; flex-direction:column; gap:20px; align-items:center;">
+    <sc-for list="{{ dots }}" as="dot" hint-placeholder-count="4">
+      <a href="{{ dot.href }}" data-dot="{{ dot.i }}" title="{{ dot.label }}" style="display:block; width:9px; height:9px; border-radius:9999px; background:rgba(20,40,63,0.22); transition:all .5s cubic-bezier(.2,.7,.2,1);"></a>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <!-- ================= HEADER ================= -->
+  <header data-header style="position:fixed; top:0; left:0; right:0; z-index:50; transition:transform .5s cubic-bezier(.2,.7,.2,1), background .4s, box-shadow .4s, border-color .4s; border-bottom:1px solid transparent;">
+    <div style="max-width:1360px; margin:0 auto; padding:20px 40px; display:flex; align-items:center; justify-content:space-between; gap:32px;">
+      <a href="#" onClick="{{ navHome }}" style="display:flex; align-items:center; text-decoration:none;">
+        <img data-logo src="public/logo-official.png" alt="FESTUNG Familie" style="height:62px; width:auto; object-fit:contain;">
+      </a>
+      <nav style="display:flex; align-items:center; gap:34px;">
+        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="4">
+          <a href="#" onClick="{{ m.go }}" class="fest-underline" style="font-size:13px; font-weight:600; letter-spacing:0.02em; color:var(--ink); text-decoration:none;">{{ m.label }}</a>
+        </sc-for>
+        <a href="#" onClick="{{ navKontakt }}" style="display:inline-flex; align-items:center; gap:9px; background:var(--pine); color:#FFFFFF; padding:12px 22px; border-radius:9999px; font-size:13px; font-weight:600; letter-spacing:0.01em; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1), background .35s;" style-hover="transform:translateY(-2px); background:var(--pine-deep)">
+          Kontakt
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============================================================= -->
+  <!-- ======================== HOME ============================== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div>
+  <section id="hero" style="position:relative; min-height:100vh; box-sizing:border-box; padding:150px 40px 80px; display:flex; align-items:center;">
+    <div style="max-width:1360px; margin:0 auto; width:100%; display:grid; grid-template-columns:1.15fr 0.85fr; gap:72px; align-items:center;">
+      <div>
+        <div data-reveal data-reveal-delay="0" style="display:inline-flex; align-items:center; gap:12px; margin-bottom:34px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Systemische Jugend- &amp; Familienhilfe · SGB VIII</span>
+        </div>
+        <h1 style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(3rem,5.4vw,5.5rem); line-height:1.02; letter-spacing:-0.015em; margin:0 0 34px; color:var(--ink);">
+          <span data-reveal data-reveal-delay="80" style="display:block;">Schutz, der</span>
+          <span data-reveal data-reveal-delay="180" style="display:block; font-style:italic; color:var(--pine);">Wurzeln schlagen</span>
+          <span data-reveal data-reveal-delay="280" style="display:block;">lässt.</span>
+        </h1>
+        <p data-reveal data-reveal-delay="380" style="font-size:1.2rem; line-height:1.65; color:var(--muted); max-width:34rem; margin:0 0 44px; font-weight:400;">
+          Als freier Träger begleiten wir Kinder, Jugendliche und Familien in herausfordernden Lebenslagen – ressourcenorientiert, auf Augenhöhe und mit einem klaren Blick für das, was bereits trägt.
+        </p>
+        <div data-reveal data-reveal-delay="480" style="display:flex; align-items:center; gap:26px; flex-wrap:wrap;">
+          <a href="#" onClick="{{ navLeistungen }}" style="display:inline-flex; align-items:center; gap:10px; background:var(--ink); color:var(--bg); padding:17px 32px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1), background .35s;" style-hover="transform:translateY(-3px); background:var(--pine)">
+            Unsere Leistungen
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </a>
+          <a href="#" onClick="{{ navKontakt }}" class="fest-underline" style="font-size:15px; font-weight:600; color:var(--ink); text-decoration:none;">Gespräch vereinbaren</a>
+        </div>
+      </div>
+
+      <div data-reveal data-reveal-kind="right" data-reveal-delay="240" style="position:relative;">
+        <div style="position:relative; height:min(66vh,560px); border-radius:260px 260px 28px 28px; overflow:hidden; background:linear-gradient(180deg,#F5F9FE 0%,#E6F0FB 100%); box-shadow:0 40px 80px -40px rgba(20,40,63,0.5); border:1px solid var(--line);">
+          <div aria-hidden="true" style="position:absolute; left:50%; top:44%; width:70%; aspect-ratio:1; transform:translate(-50%,-50%); border-radius:9999px; background:radial-gradient(circle, rgba(124,178,234,0.35), rgba(124,178,234,0) 70%); animation:fest-breathe 7s ease-in-out infinite; will-change:transform,opacity;"></div>
+          <svg viewBox="0 0 400 520" width="100%" height="100%" fill="none" stroke="var(--pine)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; inset:0;" preserveAspectRatio="xMidYMid meet">
+            <path class="fest-draw" style="--len:1200; --dur:2.2s; --del:.3s;" d="M92 150 C92 132 106 122 126 122 H274 C294 122 308 132 308 150 V300 C308 372 250 420 200 448 C150 420 92 372 92 300 Z"></path>
+            <path class="fest-draw" style="--len:340; --dur:1.4s; --del:1.5s;" d="M126 372 V250 H124 V238 H134 V248 H144 V238 H154 V250 H152 V372"></path>
+            <rect class="fest-draw" style="--len:70; --dur:.7s; --del:2.1s;" x="132" y="292" width="14" height="16"></rect>
+            <path class="fest-draw" style="--len:340; --dur:1.4s; --del:1.6s;" d="M248 372 V250 H246 V238 H256 V248 H266 V238 H276 V250 H274 V372"></path>
+            <rect class="fest-draw" style="--len:70; --dur:.7s; --del:2.2s;" x="254" y="292" width="14" height="16"></rect>
+            <path class="fest-draw" style="--len:560; --dur:1.7s; --del:1.0s;" d="M172 400 V196 H176 V182 H190 V196 H210 V182 H224 V196 H228 V400"></path>
+            <path class="fest-draw" style="--len:150; --dur:1s; --del:2.4s;" d="M190 300 V270 A10 10 0 0 1 210 270 V300" stroke="var(--accent)"></path>
+            <path class="fest-draw" style="--len:300; --dur:1.3s; --del:.6s;" d="M172 196 L200 96 L228 196"></path>
+            <path class="fest-draw" style="--len:60; --dur:.6s; --del:1.8s;" d="M200 96 V64"></path>
+            <path class="fest-draw" style="--len:110; --dur:.7s; --del:2.0s;" d="M200 66 L236 76 L200 92 Z" stroke="var(--accent)"></path>
+            <g class="fest-star" style="--del:2.6s;"><path stroke="var(--accent)" stroke-width="2" d="M124 96 C127 108 130 111 142 114 C130 117 127 120 124 132 C121 120 118 117 106 114 C118 111 121 108 124 96 Z"></path></g>
+            <g class="fest-star" style="--del:2.85s;"><path stroke="var(--accent)" stroke-width="2" d="M276 96 C279 108 282 111 294 114 C282 117 279 120 276 132 C273 120 270 117 258 114 C270 111 273 108 276 96 Z"></path></g>
+          </svg>
+        </div>
+        <div style="position:absolute; left:-26px; bottom:44px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px 24px; box-shadow:0 24px 50px -28px rgba(20,40,63,0.45); max-width:230px;">
+          <p style="font-family:'Newsreader',serif; font-style:italic; font-size:1.28rem; line-height:1.3; margin:0; color:var(--pine);">„Wir begegnen jeder Familie auf Augenhöhe.“</p>
+        </div>
+      </div>
+    </div>
+    <a href="#marquee" style="position:absolute; bottom:38px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted); text-decoration:none; font-size:11px; letter-spacing:0.24em; text-transform:uppercase; font-weight:700;">
+      Scrollen
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation:fest-rise-sm 1.4s ease-in-out infinite alternate;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </a>
+  </section>
+
+  <section id="marquee" style="background:var(--pine); color:#FFFFFF; padding:26px 0; overflow:hidden; white-space:nowrap;">
+    <div style="display:inline-flex; gap:0; animation:fest-marquee 34s linear infinite; will-change:transform;">
+      <span style="display:inline-flex; align-items:center;">{{ marqueeItems }}</span>
+      <span style="display:inline-flex; align-items:center;" aria-hidden="true">{{ marqueeItems }}</span>
+    </div>
+  </section>
+
+  <section id="philosophie" style="padding:150px 40px; background:var(--bg);">
+    <div style="max-width:1360px; margin:0 auto; display:grid; grid-template-columns:0.9fr 1.1fr; gap:88px; align-items:start;">
+      <div style="position:sticky; top:130px;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Unsere Haltung</span>
+        </div>
+        <h2 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.6rem,3.8vw,3.8rem); line-height:1.06; letter-spacing:-0.015em; margin:0 0 30px; color:var(--ink);">
+          Verstehen.<br>Entwickeln.<br><span style="font-style:italic; color:var(--pine);">Begleiten.</span>
+        </h2>
+        <p data-reveal data-reveal-delay="160" style="font-size:1.12rem; line-height:1.7; color:var(--muted); margin:0 0 20px; max-width:30rem;">
+          Die FESTUNG Familie ist keine starre Institution, sondern ein geschützter Raum zur Neuordnung. Wir begreifen Familien als lebendige Systeme, die gelegentlich in Schieflage geraten – und die Kraft in sich tragen, sich wieder aufzurichten.
+        </p>
+        <p data-reveal data-reveal-delay="220" style="font-size:1.12rem; line-height:1.7; color:var(--ink); margin:0 0 34px; max-width:30rem;">
+          Mit fachlicher Expertise, echter Wertschätzung und dem festen Glauben an die Veränderungsfähigkeit von Menschen begegnen wir den uns anvertrauten Menschen konsequent auf Augenhöhe.
+        </p>
+        <a href="#" onClick="{{ navUeber }}" data-reveal data-reveal-delay="280" class="fest-underline" style="font-size:15px; font-weight:600; color:var(--pine); text-decoration:none;">Mehr über uns →</a>
+      </div>
+      <div style="display:flex; flex-direction:column;">
+        <sc-for list="{{ values }}" as="v" hint-placeholder-count="3">
+          <div data-reveal data-reveal-kind="right" data-reveal-delay="{{ v.delay }}" style="display:grid; grid-template-columns:auto 1fr; gap:32px; padding:38px 0; border-top:1px solid var(--line); align-items:start;">
+            <span style="font-family:'Newsreader',serif; font-size:1.5rem; color:var(--accent); font-style:italic; line-height:1.2; padding-top:4px;">{{ v.num }}</span>
+            <div>
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.85rem; letter-spacing:-0.01em; margin:0 0 12px; color:var(--ink);">{{ v.title }}</h3>
+              <p style="font-size:1.08rem; line-height:1.65; color:var(--muted); margin:0; max-width:38rem;">{{ v.text }}</p>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section id="leistungen" style="padding:150px 40px 160px; background:var(--pine); color:#FFFFFF; position:relative;">
+    <div style="max-width:1360px; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:40px; margin-bottom:70px; flex-wrap:wrap;">
+        <div>
+          <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+            <span style="width:34px; height:1px; background:var(--accent);"></span>
+            <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:rgba(255,255,255,0.6);">Leistungen</span>
+          </div>
+          <h2 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.6rem,4.4vw,4.4rem); line-height:1.03; letter-spacing:-0.015em; margin:0; color:#FFFFFF;">
+            Wie wir <span style="font-style:italic; color:var(--accent);">begleiten</span>.
+          </h2>
+        </div>
+        <p data-reveal data-reveal-delay="140" style="font-size:1.1rem; line-height:1.65; color:rgba(255,255,255,0.72); max-width:26rem; margin:0;">
+          Methodenübergreifend, ressourcenorientiert und mit einer systemischen Grundhaltung – nach den Richtlinien des SGB VIII.
+        </p>
+      </div>
+      <div>
+        <sc-for list="{{ services }}" as="s" hint-placeholder-count="4">
+          <a href="#" onClick="{{ navLeistungen }}" data-reveal data-reveal-delay="{{ s.delay }}" style="display:grid; grid-template-columns:auto 1fr auto auto; gap:40px; align-items:center; padding:40px 20px; border-top:1px solid rgba(255,255,255,0.16); text-decoration:none; color:inherit; transition:padding .5s cubic-bezier(.2,.7,.2,1), background .5s;" style-hover="background:rgba(255,255,255,0.04); padding-left:32px; padding-right:32px">
+            <span style="font-family:'Newsreader',serif; font-style:italic; font-size:1.4rem; color:var(--accent); min-width:44px;">{{ s.num }}</span>
+            <div>
+              <h3 style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(1.7rem,2.4vw,2.4rem); line-height:1.1; letter-spacing:-0.01em; margin:0 0 10px; color:#FFFFFF;">{{ s.title }}</h3>
+              <p style="font-size:1.04rem; line-height:1.6; color:rgba(255,255,255,0.66); margin:0; max-width:52rem;">{{ s.text }}</p>
+            </div>
+            <span style="font-size:12px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:rgba(255,255,255,0.8); border:1px solid rgba(255,255,255,0.3); border-radius:9999px; padding:8px 16px; white-space:nowrap; align-self:start;">{{ s.tag }}</span>
+            <span style="display:inline-flex; color:var(--accent);">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+            </span>
+          </a>
+        </sc-for>
+        <div style="border-top:1px solid rgba(255,255,255,0.16);"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="position:relative; height:min(70vh,560px); overflow:hidden; background:linear-gradient(140deg,#21497F 0%,#3E7BC2 100%);">
+    <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0.16;">
+      <svg viewBox="0 0 400 520" width="auto" height="120%" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M92 150 C92 132 106 122 126 122 H274 C294 122 308 132 308 150 V300 C308 372 250 420 200 448 C150 420 92 372 92 300 Z"></path>
+        <path d="M172 400 V196 H228 V400"></path>
+        <path d="M172 196 L200 96 L228 196"></path>
+        <path d="M200 96 V64"></path>
+      </svg>
+    </div>
+    <div style="position:absolute; inset:0; display:flex; align-items:center; padding:70px 40px;">
+      <div style="max-width:1360px; margin:0 auto; width:100%;">
+        <p data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-style:italic; font-size:clamp(1.9rem,3.6vw,3.4rem); line-height:1.2; color:#FFFFFF; margin:0; max-width:46rem; text-shadow:0 2px 30px rgba(20,40,63,0.4);">
+          Wir bauen nicht an Stelle der Familie – wir bauen mit ihr.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:130px 40px; background:var(--bg);">
+    <div style="max-width:900px; margin:0 auto; text-align:center;">
+      <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.4rem,4vw,3.6rem); line-height:1.08; letter-spacing:-0.015em; margin:0 0 24px; color:var(--ink);">Reden wir über den <span style="font-style:italic; color:var(--pine);">ersten Schritt</span>.</h2>
+      <p data-reveal data-reveal-delay="100" style="font-size:1.18rem; line-height:1.65; color:var(--muted); margin:0 auto 40px; max-width:38rem;">Ob Jugendamt, Einrichtung oder Familie – wir nehmen uns Zeit für ein unverbindliches, vertrauliches Erstgespräch.</p>
+      <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="180" style="display:inline-flex; align-items:center; gap:10px; background:var(--pine); color:#FFFFFF; padding:17px 34px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1), background .35s;" style-hover="transform:translateY(-3px); background:var(--pine-deep)">Kontakt aufnehmen<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+    </div>
+  </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ======================= ÜBER UNS =========================== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isUeber }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 20px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Über uns</span>
+        </div>
+        <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.8rem,5vw,4.8rem); line-height:1.03; letter-spacing:-0.015em; margin:0 0 30px; color:var(--ink); max-width:20ch;">Ein Fundament aus <span style="font-style:italic; color:var(--pine);">Haltung</span> und Erfahrung.</h1>
+        <p data-reveal data-reveal-delay="160" style="font-size:1.25rem; line-height:1.6; color:var(--muted); max-width:44rem; margin:0;">Die FESTUNG Familie ist ein anerkannter freier Träger der Kinder- und Jugendhilfe. Wir stehen Familien, Kindern und Jugendlichen dort zur Seite, wo das Leben aus dem Gleichgewicht geraten ist – mit Verlässlichkeit, Fachlichkeit und echter Zugewandtheit.</p>
+      </div>
+    </section>
+
+    <section style="padding:80px 40px 40px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:32px;">
+        <sc-for list="{{ stats }}" as="st" hint-placeholder-count="4">
+          <div data-reveal data-reveal-delay="{{ st.delay }}" style="border-top:2px solid var(--pine); padding-top:22px;">
+            <p style="font-family:'Newsreader',serif; font-size:clamp(2.6rem,4vw,3.6rem); line-height:1; color:var(--ink); margin:0 0 8px;">{{ st.value }}</p>
+            <p style="font-size:0.98rem; line-height:1.45; color:var(--muted); margin:0;">{{ st.label }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding:110px 40px; background:var(--card);">
+      <div style="max-width:1360px; margin:0 auto; display:grid; grid-template-columns:0.85fr 1.15fr; gap:80px; align-items:start;">
+        <div>
+          <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.4vw,3.2rem); line-height:1.1; letter-spacing:-0.01em; margin:0; color:var(--ink);">Unser Leitbild</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:28px;">
+          <sc-for list="{{ leitbild }}" as="l" hint-placeholder-count="3">
+            <div data-reveal data-reveal-delay="{{ l.delay }}">
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.5rem; margin:0 0 10px; color:var(--pine);">{{ l.title }}</h3>
+              <p style="font-size:1.1rem; line-height:1.7; color:var(--muted); margin:0; max-width:44rem;">{{ l.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:120px 40px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.4vw,3.2rem); line-height:1.1; margin:0 0 50px; color:var(--ink);">Woran wir uns halten</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:28px;">
+          <sc-for list="{{ quality }}" as="q" hint-placeholder-count="3">
+            <div data-reveal data-reveal-delay="{{ q.delay }}" style="background:var(--card); border:1px solid var(--line); border-radius:22px; padding:34px;">
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.4rem; margin:0 0 12px; color:var(--ink);">{{ q.title }}</h3>
+              <p style="font-size:1.02rem; line-height:1.6; color:var(--muted); margin:0;">{{ q.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    <section style="padding:120px 40px; background:var(--pine); color:#FFFFFF;">
+      <div style="max-width:900px; margin:0 auto; text-align:center;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.8vw,3.4rem); line-height:1.1; letter-spacing:-0.015em; margin:0 0 22px; color:#FFFFFF;">Sie möchten mehr <span style="font-style:italic; color:var(--accent);">erfahren</span>?</h2>
+        <p data-reveal data-reveal-delay="100" style="font-size:1.15rem; line-height:1.6; color:rgba(255,255,255,0.78); margin:0 auto 38px; max-width:36rem;">Wir nehmen uns Zeit für ein unverbindliches, vertrauliches Erstgespräch – telefonisch oder persönlich.</p>
+        <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="180" style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; color:var(--pine-deep); padding:17px 34px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1);" style-hover="transform:translateY(-3px)">Kontakt aufnehmen<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ==================== LEISTUNGEN (DETAIL) =================== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isLeistungen }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 20px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Leistungen · SGB VIII</span>
+        </div>
+        <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.8rem,5vw,4.8rem); line-height:1.03; letter-spacing:-0.015em; margin:0 0 30px; color:var(--ink); max-width:18ch;">Hilfen, die zur <span style="font-style:italic; color:var(--pine);">Lebenswelt</span> passen.</h1>
+        <p data-reveal data-reveal-delay="160" style="font-size:1.25rem; line-height:1.6; color:var(--muted); max-width:44rem; margin:0;">Wir arbeiten flexibel, aufsuchend und im engen Austausch mit dem zuständigen Jugendamt. Jede Hilfe wird gemeinsam im Hilfeplan (§ 36 SGB VIII) auf die konkrete Situation der Familie zugeschnitten.</p>
+      </div>
+    </section>
+
+    <section style="padding:90px 40px 40px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto; display:flex; flex-direction:column; gap:28px;">
+        <sc-for list="{{ servicesFull }}" as="s" hint-placeholder-count="4">
+          <div data-reveal data-reveal-delay="{{ s.delay }}" style="display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px; align-items:start; background:var(--card); border:1px solid var(--line); border-radius:26px; padding:44px;">
+            <div>
+              <span style="display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--pine); border:1px solid var(--line); border-radius:9999px; padding:7px 15px; margin-bottom:20px;">{{ s.tag }}</span>
+              <h2 style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(1.9rem,2.8vw,2.6rem); line-height:1.1; letter-spacing:-0.01em; margin:0; color:var(--ink);">{{ s.title }}</h2>
+            </div>
+            <div>
+              <p style="font-size:1.12rem; line-height:1.7; color:var(--muted); margin:0 0 22px;">{{ s.text }}</p>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <sc-for list="{{ s.points }}" as="pt" hint-placeholder-count="3">
+                  <div style="display:flex; align-items:flex-start; gap:12px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pine)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none; margin-top:3px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span style="font-size:1.02rem; line-height:1.5; color:var(--ink);">{{ pt }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="padding:120px 40px; background:var(--pine); color:#FFFFFF;">
+      <div style="max-width:1360px; margin:0 auto;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.6vw,3.4rem); line-height:1.1; margin:0 0 60px; color:#FFFFFF;">So verläuft die Zusammenarbeit</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:36px;">
+          <sc-for list="{{ process }}" as="p" hint-placeholder-count="4">
+            <div data-reveal data-reveal-delay="{{ p.delay }}" style="border-top:1px solid rgba(255,255,255,0.24); padding-top:24px;">
+              <span style="font-family:'Newsreader',serif; font-style:italic; font-size:1.6rem; color:var(--accent);">{{ p.num }}</span>
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.5rem; margin:12px 0 10px; color:#FFFFFF;">{{ p.title }}</h3>
+              <p style="font-size:1.02rem; line-height:1.6; color:rgba(255,255,255,0.72); margin:0;">{{ p.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    <section style="padding:120px 40px; background:var(--pine); color:#FFFFFF;">
+      <div style="max-width:900px; margin:0 auto; text-align:center;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.8vw,3.4rem); line-height:1.1; letter-spacing:-0.015em; margin:0 0 22px; color:#FFFFFF;">Sie möchten mehr <span style="font-style:italic; color:var(--accent);">erfahren</span>?</h2>
+        <p data-reveal data-reveal-delay="100" style="font-size:1.15rem; line-height:1.6; color:rgba(255,255,255,0.78); margin:0 auto 38px; max-width:36rem;">Wir nehmen uns Zeit für ein unverbindliches, vertrauliches Erstgespräch – telefonisch oder persönlich.</p>
+        <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="180" style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; color:var(--pine-deep); padding:17px 34px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1);" style-hover="transform:translateY(-3px)">Kontakt aufnehmen<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ========================== TEAM ============================ -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isTeam }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 20px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Team</span>
+        </div>
+        <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.8rem,5vw,4.8rem); line-height:1.03; letter-spacing:-0.015em; margin:0 0 30px; color:var(--ink); max-width:20ch;">Menschen, die <span style="font-style:italic; color:var(--pine);">Verantwortung</span> tragen.</h1>
+        <p data-reveal data-reveal-delay="160" style="font-size:1.25rem; line-height:1.6; color:var(--muted); max-width:46rem; margin:0;">Unser multiprofessionelles Team verbindet sozialpädagogische, therapeutische und pädagogische Kompetenz. Wir arbeiten in kleinen, festen Bezugssystemen – damit Vertrauen wachsen kann und Begleitung verlässlich bleibt.</p>
+      </div>
+    </section>
+
+    <section style="padding:100px 40px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2rem,3.2vw,3rem); line-height:1.1; margin:0 0 50px; color:var(--ink);">Unsere Fachbereiche</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px;">
+          <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+            <div data-reveal data-reveal-delay="{{ r.delay }}" style="background:var(--card); border:1px solid var(--line); border-radius:22px; padding:34px;">
+              <div style="width:46px; height:46px; border-radius:12px; background:rgba(62,123,194,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:20px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pine)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              </div>
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.4rem; margin:0 0 10px; color:var(--ink);">{{ r.title }}</h3>
+              <p style="font-size:1.02rem; line-height:1.6; color:var(--muted); margin:0;">{{ r.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:110px 40px; background:var(--card);">
+      <div style="max-width:1360px; margin:0 auto; display:grid; grid-template-columns:0.85fr 1.15fr; gap:80px; align-items:start;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2rem,3.2vw,3rem); line-height:1.1; margin:0; color:var(--ink);">Wie wir zusammenarbeiten</h2>
+        <div style="display:flex; flex-direction:column; gap:26px;">
+          <sc-for list="{{ teamValues }}" as="t" hint-placeholder-count="3">
+            <div data-reveal data-reveal-delay="{{ t.delay }}" style="border-top:1px solid var(--line); padding-top:22px;">
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.4rem; margin:0 0 8px; color:var(--pine);">{{ t.title }}</h3>
+              <p style="font-size:1.08rem; line-height:1.65; color:var(--muted); margin:0; max-width:44rem;">{{ t.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    <section style="padding:120px 40px; background:var(--pine); color:#FFFFFF;">
+      <div style="max-width:900px; margin:0 auto; text-align:center;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.8vw,3.4rem); line-height:1.1; letter-spacing:-0.015em; margin:0 0 22px; color:#FFFFFF;">Sie möchten mehr <span style="font-style:italic; color:var(--accent);">erfahren</span>?</h2>
+        <p data-reveal data-reveal-delay="100" style="font-size:1.15rem; line-height:1.6; color:rgba(255,255,255,0.78); margin:0 auto 38px; max-width:36rem;">Wir nehmen uns Zeit für ein unverbindliches, vertrauliches Erstgespräch – telefonisch oder persönlich.</p>
+        <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="180" style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; color:var(--pine-deep); padding:17px 34px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1);" style-hover="transform:translateY(-3px)">Kontakt aufnehmen<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ======================== KARRIERE ========================== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isKarriere }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 20px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Karriere</span>
+        </div>
+        <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.8rem,5vw,4.8rem); line-height:1.03; letter-spacing:-0.015em; margin:0 0 30px; color:var(--ink); max-width:18ch;">Arbeiten, wo Ihre Arbeit <span style="font-style:italic; color:var(--pine);">trägt</span>.</h1>
+        <p data-reveal data-reveal-delay="160" style="font-size:1.25rem; line-height:1.6; color:var(--muted); max-width:46rem; margin:0;">Wir suchen Menschen mit Haltung, die soziale Arbeit nicht als Job, sondern als Überzeugung verstehen. Bei uns finden Sie kleine Teams, echte Gestaltungsspielräume und Rückhalt statt Verwaltung.</p>
+      </div>
+    </section>
+
+    <section style="padding:100px 40px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2rem,3.2vw,3rem); line-height:1.1; margin:0 0 50px; color:var(--ink);">Warum FESTUNG Familie</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:28px;">
+          <sc-for list="{{ benefits }}" as="b" hint-placeholder-count="4">
+            <div data-reveal data-reveal-delay="{{ b.delay }}" style="border-top:2px solid var(--pine); padding-top:22px;">
+              <h3 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.35rem; margin:0 0 10px; color:var(--ink);">{{ b.title }}</h3>
+              <p style="font-size:1.02rem; line-height:1.6; color:var(--muted); margin:0;">{{ b.text }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:110px 40px; background:var(--card);">
+      <div style="max-width:1360px; margin:0 auto;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2rem,3.2vw,3rem); line-height:1.1; margin:0 0 44px; color:var(--ink);">Offene Stellen</h2>
+        <div style="display:flex; flex-direction:column;">
+          <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="3">
+            <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="{{ j.delay }}" style="display:grid; grid-template-columns:1fr auto auto; gap:30px; align-items:center; padding:32px 8px; border-top:1px solid var(--line); text-decoration:none; color:inherit; transition:padding .45s cubic-bezier(.2,.7,.2,1);" style-hover="padding-left:20px; padding-right:20px">
+              <div>
+                <h3 style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(1.4rem,2.2vw,2rem); line-height:1.15; margin:0 0 6px; color:var(--ink);">{{ j.title }}</h3>
+                <p style="font-size:1rem; line-height:1.5; color:var(--muted); margin:0; max-width:50rem;">{{ j.text }}</p>
+              </div>
+              <span style="font-size:12px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--pine); border:1px solid var(--line); border-radius:9999px; padding:8px 15px; white-space:nowrap;">{{ j.type }}</span>
+              <span style="display:inline-flex; color:var(--pine);"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span>
+            </a>
+          </sc-for>
+          <div style="border-top:1px solid var(--line);"></div>
+        </div>
+        <p data-reveal style="font-size:1.08rem; line-height:1.65; color:var(--muted); margin:40px 0 0; max-width:44rem;">Nichts Passendes dabei? Wir freuen uns jederzeit über eine <a href="#" onClick="{{ navKontakt }}" class="fest-underline" style="color:var(--pine); font-weight:600; text-decoration:none;">Initiativbewerbung</a>.</p>
+      </div>
+    </section>
+    <section style="padding:120px 40px; background:var(--pine); color:#FFFFFF;">
+      <div style="max-width:900px; margin:0 auto; text-align:center;">
+        <h2 data-reveal style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.2rem,3.8vw,3.4rem); line-height:1.1; letter-spacing:-0.015em; margin:0 0 22px; color:#FFFFFF;">Sie möchten mehr <span style="font-style:italic; color:var(--accent);">erfahren</span>?</h2>
+        <p data-reveal data-reveal-delay="100" style="font-size:1.15rem; line-height:1.6; color:rgba(255,255,255,0.78); margin:0 auto 38px; max-width:36rem;">Wir nehmen uns Zeit für ein unverbindliches, vertrauliches Erstgespräch – telefonisch oder persönlich.</p>
+        <a href="#" onClick="{{ navKontakt }}" data-reveal data-reveal-delay="180" style="display:inline-flex; align-items:center; gap:10px; background:#FFFFFF; color:var(--pine-deep); padding:17px 34px; border-radius:9999px; font-size:15px; font-weight:600; text-decoration:none; transition:transform .35s cubic-bezier(.2,.7,.2,1);" style-hover="transform:translateY(-3px)">Kontakt aufnehmen<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></a>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ========================= KONTAKT ========================== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isKontakt }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 90px; background:var(--bg);">
+      <div style="max-width:1360px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:88px; align-items:start;">
+        <div>
+          <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+            <span style="width:34px; height:1px; background:var(--accent);"></span>
+            <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">Kontakt</span>
+          </div>
+          <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.6rem,4.4vw,4.2rem); line-height:1.04; letter-spacing:-0.015em; margin:0 0 28px; color:var(--ink);">Reden wir über den <span style="font-style:italic; color:var(--pine);">ersten Schritt</span>.</h1>
+          <p data-reveal data-reveal-delay="140" style="font-size:1.15rem; line-height:1.68; color:var(--muted); margin:0 0 44px; max-width:32rem;">Gerne stehen wir Jugendämtern, sozialen Einrichtungen und Familien für erste Informations- und Beratungsgespräche zur Verfügung. Unverbindlich und vertraulich.</p>
+          <div data-reveal data-reveal-delay="200" style="display:flex; flex-direction:column;">
+            <sc-for list="{{ contacts }}" as="c" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center; padding:22px 0; border-top:1px solid var(--line);">
+                <span style="display:inline-flex; color:var(--pine);">{{ c.icon }}</span>
+                <div>
+                  <p style="font-size:11px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin:0 0 5px;">{{ c.label }}</p>
+                  <p style="font-family:'Newsreader',serif; font-size:1.4rem; color:var(--ink); margin:0; line-height:1.3;">{{ c.value }}</p>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div data-reveal style="margin-top:34px; padding:24px; background:var(--card); border:1px solid var(--line); border-radius:20px;">
+            <p style="font-size:11px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--muted); margin:0 0 8px;">Erreichbarkeit</p>
+            <p style="font-size:1.05rem; line-height:1.6; color:var(--ink); margin:0;">Mo – Do  8:00 – 17:00 Uhr · Fr  8:00 – 14:00 Uhr<br>In akuten Krisen sind wir für bestehende Familien darüber hinaus erreichbar.</p>
+          </div>
+        </div>
+
+        <div data-reveal data-reveal-kind="right" data-reveal-delay="160" style="background:var(--card); border:1px solid var(--line); border-radius:28px; padding:44px; box-shadow:0 40px 80px -50px rgba(20,40,63,0.4);">
+          <form onSubmit="{{ noSubmit }}" style="display:flex; flex-direction:column; gap:24px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+              <label style="display:flex; flex-direction:column; gap:9px;">
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);">Vorname</span>
+                <input type="text" placeholder="Max" style="background:transparent; border:none; border-bottom:1.5px solid var(--line); padding:10px 2px; font-family:'Hanken Grotesk',sans-serif; font-size:1.05rem; color:var(--ink); outline:none; transition:border-color .3s;" style-focus="border-color:var(--pine)">
+              </label>
+              <label style="display:flex; flex-direction:column; gap:9px;">
+                <span style="font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);">Nachname</span>
+                <input type="text" placeholder="Mustermann" style="background:transparent; border:none; border-bottom:1.5px solid var(--line); padding:10px 2px; font-family:'Hanken Grotesk',sans-serif; font-size:1.05rem; color:var(--ink); outline:none; transition:border-color .3s;" style-focus="border-color:var(--pine)">
+              </label>
+            </div>
+            <label style="display:flex; flex-direction:column; gap:9px;">
+              <span style="font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);">E-Mail Adresse</span>
+              <input type="email" placeholder="mail@beispiel.de" style="background:transparent; border:none; border-bottom:1.5px solid var(--line); padding:10px 2px; font-family:'Hanken Grotesk',sans-serif; font-size:1.05rem; color:var(--ink); outline:none; transition:border-color .3s;" style-focus="border-color:var(--pine)">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:9px;">
+              <span style="font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);">Ihr Anliegen</span>
+              <textarea rows="4" placeholder="Wie können wir helfen?" style="background:transparent; border:none; border-bottom:1.5px solid var(--line); padding:10px 2px; font-family:'Hanken Grotesk',sans-serif; font-size:1.05rem; color:var(--ink); outline:none; resize:none; transition:border-color .3s;" style-focus="border-color:var(--pine)"></textarea>
+            </label>
+            <button type="submit" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; background:var(--pine); color:#FFFFFF; padding:17px; border:none; border-radius:9999px; font-family:'Hanken Grotesk',sans-serif; font-size:15px; font-weight:600; cursor:pointer; margin-top:12px; transition:transform .35s cubic-bezier(.2,.7,.2,1), background .35s;" style-hover="transform:translateY(-3px); background:var(--pine-deep)">
+              Nachricht senden
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ============================================================= -->
+  <!-- ==================== IMPRESSUM / DATENSCHUTZ =============== -->
+  <!-- ============================================================= -->
+  <sc-if value="{{ isLegal }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <section style="padding:170px 40px 40px; background:var(--bg);">
+      <div style="max-width:820px; margin:0 auto;">
+        <div data-reveal style="display:inline-flex; align-items:center; gap:12px; margin-bottom:26px;">
+          <span style="width:34px; height:1px; background:var(--accent);"></span>
+          <span style="font-size:12px; font-weight:700; letter-spacing:0.24em; text-transform:uppercase; color:var(--muted);">{{ legalKicker }}</span>
+        </div>
+        <h1 data-reveal data-reveal-delay="80" style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(2.6rem,4.4vw,3.8rem); line-height:1.05; letter-spacing:-0.015em; margin:0 0 16px; color:var(--ink);">{{ legalTitle }}</h1>
+        <p data-reveal data-reveal-delay="120" style="font-size:1rem; line-height:1.6; color:var(--muted); margin:0; font-style:italic;">{{ legalNote }}</p>
+      </div>
+    </section>
+    <section style="padding:40px 40px 120px; background:var(--bg);">
+      <div style="max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:40px;">
+        <sc-for list="{{ legalBlocks }}" as="b" hint-placeholder-count="5">
+          <div data-reveal>
+            <h2 style="font-family:'Newsreader',serif; font-weight:500; font-size:1.5rem; margin:0 0 12px; color:var(--pine);">{{ b.heading }}</h2>
+            <p style="font-size:1.08rem; line-height:1.75; color:var(--ink); margin:0; white-space:pre-line;">{{ b.text }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- ================= FOOTER ================= -->
+  <footer style="background:var(--pine-deep); color:#FFFFFF; padding:90px 40px 44px; position:relative; overflow:hidden;">
+    <div style="max-width:1360px; margin:0 auto;">
+      <div style="display:flex; justify-content:space-between; gap:48px; flex-wrap:wrap; margin-bottom:70px;">
+        <div style="max-width:26rem;">
+          <img src="public/logo-official.png" alt="FESTUNG Familie" style="height:96px; width:auto; object-fit:contain; filter:brightness(0) invert(1); opacity:0.94; margin-bottom:24px;">
+          <p style="font-family:'Newsreader',serif; font-style:italic; font-size:1.5rem; line-height:1.35; color:rgba(255,255,255,0.86); margin:0;">Fundamente stärken. Familien tragen.</p>
+        </div>
+        <div style="display:flex; gap:72px; flex-wrap:wrap;">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:4px;">Navigation</span>
+            <sc-for list="{{ menu }}" as="m" hint-placeholder-count="4">
+              <a href="#" onClick="{{ m.go }}" class="fest-underline" style="color:rgba(255,255,255,0.85); text-decoration:none; font-size:15px;">{{ m.label }}</a>
+            </sc-for>
+            <a href="#" onClick="{{ navKontakt }}" class="fest-underline" style="color:rgba(255,255,255,0.85); text-decoration:none; font-size:15px;">Kontakt</a>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:4px;">Rechtliches</span>
+            <a href="#" onClick="{{ navImpressum }}" class="fest-underline" style="color:rgba(255,255,255,0.85); text-decoration:none; font-size:15px;">Impressum</a>
+            <a href="#" onClick="{{ navDatenschutz }}" class="fest-underline" style="color:rgba(255,255,255,0.85); text-decoration:none; font-size:15px;">Datenschutz</a>
+          </div>
+        </div>
+      </div>
+      <div style="font-family:'Newsreader',serif; font-weight:400; font-size:clamp(3rem,13vw,11rem); line-height:0.9; letter-spacing:-0.02em; color:rgba(255,255,255,0.1); white-space:nowrap; overflow:hidden; margin-bottom:36px;">FESTUNG&nbsp;Familie</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,0.14); padding-top:26px;">
+        <span style="font-size:12px; letter-spacing:0.06em; color:rgba(255,255,255,0.55);">&copy; {{ year }} FESTUNG Familie · Systemische Jugend- &amp; Familienhilfe</span>
+        <span style="font-size:12px; letter-spacing:0.06em; color:rgba(255,255,255,0.55);">nach SGB VIII</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1360,&quot;height&quot;:900},&quot;warmAccent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#7CB2EA&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#7CB2EA&quot;,&quot;#5B9BE0&quot;,&quot;#3E7BC2&quot;,&quot;#9AC4F0&quot;],&quot;section&quot;:&quot;Erscheinungsbild&quot;},&quot;showNavPanel&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Erscheinungsbild&quot;},&quot;enableMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Bewegung&quot;}}">
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  lastY = 0;
+  currentSection = 0;
+  sectionIds = ['hero', 'philosophie', 'leistungen'];
+  state = { page: 'home' };
+
+  componentDidMount() {
+    this.applyVars();
+    window.addEventListener('scroll', this.handleScroll, { passive: true });
+    requestAnimationFrame(this.tick);
+    this.handleScroll();
+  }
+
+  componentDidUpdate() { this.applyVars(); }
+
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.handleScroll);
+  }
+
+  go = (page) => (e) => {
+    if (e) e.preventDefault();
+    if (this.state.page === page) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    this.setState({ page });
+    window.scrollTo(0, 0);
+    this.lastY = 0;
+  };
+
+  getRoot() {
+    return this.rootRef.current || document.querySelector('div[style*="--pine"]');
+  }
+
+  applyVars() {
+    const root = this.getRoot();
+    if (root) root.style.setProperty('--accent', this.props.warmAccent || '#7CB2EA');
+  }
+
+  tick = () => {
+    const root = this.getRoot();
+    if (root) {
+      const motion = this.props.enableMotion ?? true;
+      const trigger = window.innerHeight * 0.92;
+      root.querySelectorAll('[data-reveal]').forEach((el) => {
+        if (el.dataset.revealDone) return;
+        if (el.getBoundingClientRect().top < trigger) {
+          el.dataset.revealDone = '1';
+          if (motion) {
+            const kind = el.getAttribute('data-reveal-kind') || 'up';
+            const map = { up: 'fest-rise', right: 'fest-right', left: 'fest-left', fade: 'fest-fade' };
+            const name = map[kind] || 'fest-rise';
+            const delay = parseInt(el.getAttribute('data-reveal-delay') || '0', 10);
+            el.style.animation = name + ' .9s cubic-bezier(.2,.7,.2,1) ' + delay + 'ms both';
+          }
+        }
+      });
+    }
+    requestAnimationFrame(this.tick);
+  };
+
+  handleScroll = () => {
+    const root = this.getRoot();
+    if (!root) return;
+    const y = window.scrollY || window.pageYOffset;
+    const prev = this.lastY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+
+    const bar = root.querySelector('[data-progress]');
+    if (bar) bar.style.width = (docH > 0 ? (y / docH) * 100 : 0) + '%';
+
+    const header = root.querySelector('[data-header]');
+    const solid = y > 40;
+    if (header) {
+      if (y > prev && y > 200) header.style.transform = 'translateY(-100%)';
+      else header.style.transform = 'translateY(0)';
+      header.style.background = solid ? 'rgba(255,255,255,0.88)' : 'transparent';
+      header.style.backdropFilter = solid ? 'blur(14px) saturate(1.2)' : 'none';
+      header.style.webkitBackdropFilter = solid ? 'blur(14px) saturate(1.2)' : 'none';
+      header.style.borderBottomColor = solid ? 'var(--line)' : 'transparent';
+      header.style.boxShadow = solid ? '0 12px 40px -28px rgba(20,40,63,0.4)' : 'none';
+    }
+
+    if (this.state.page === 'home') {
+      const probe = y + window.innerHeight / 3;
+      let cur = 0;
+      this.sectionIds.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= probe) cur = i;
+      });
+      this.currentSection = cur;
+      const accent = this.props.warmAccent || '#7CB2EA';
+      root.querySelectorAll('[data-dot]').forEach((d) => {
+        const idx = parseInt(d.getAttribute('data-dot'), 10);
+        const on = idx === cur;
+        d.style.background = on ? accent : 'rgba(20,40,63,0.22)';
+        d.style.transform = on ? 'scale(1.6)' : 'scale(1)';
+      });
+    }
+    this.lastY = y;
+  };
+
+  legalContent(page) {
+    if (page === 'impressum') {
+      return {
+        kicker: 'Rechtliches',
+        title: 'Impressum',
+        note: 'Platzhalter-Angaben – bitte vor Veröffentlichung durch die verantwortliche Stelle prüfen und vervollständigen.',
+        blocks: [
+          { heading: 'Angaben gemäß § 5 TMG', text: 'FESTUNG Familie gGmbH\nMusterstraße 123\n48431 Rheine' },
+          { heading: 'Vertreten durch', text: 'Geschäftsführung: Vorname Nachname' },
+          { heading: 'Kontakt', text: 'Telefon: +49 (0) 123 456789\nE-Mail: info@festung-familie.de' },
+          { heading: 'Registereintrag', text: 'Eintragung im Handelsregister\nRegistergericht: Amtsgericht Musterstadt\nRegisternummer: HRB 00000' },
+          { heading: 'Aufsichtsbehörde', text: 'Zuständiges Jugendamt / Landesjugendamt des jeweiligen Bundeslandes.\nBetriebserlaubnis gemäß § 45 SGB VIII.' },
+          { heading: 'Redaktionell verantwortlich', text: 'Vorname Nachname\nAnschrift wie oben' },
+          { heading: 'Streitschlichtung', text: 'Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit. Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.' },
+        ],
+      };
+    }
+    return {
+      kicker: 'Rechtliches',
+      title: 'Datenschutzerklärung',
+      note: 'Platzhalter-Text – die konkrete Ausgestaltung muss durch eine:n Datenschutzbeauftragte:n an die tatsächlichen Verarbeitungen angepasst werden (DSGVO, § 35 SGB I, §§ 67 ff. SGB X).',
+      blocks: [
+        { heading: '1. Verantwortliche Stelle', text: 'Verantwortlich für die Datenverarbeitung auf dieser Website ist die FESTUNG Familie gGmbH, Musterstraße 123, 48431 Rheine. Bei Fragen zum Datenschutz erreichen Sie uns unter datenschutz@festung-familie.de.' },
+        { heading: '2. Erhebung und Verarbeitung', text: 'Wir verarbeiten personenbezogene Daten nur, soweit dies zur Bereitstellung der Website und unserer Leistungen erforderlich ist. Die Sozialdaten der von uns betreuten Menschen unterliegen dem besonderen Schutz des Sozialgeheimnisses.' },
+        { heading: '3. Kontaktformular', text: 'Wenn Sie uns über das Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben zwecks Bearbeitung der Anfrage gespeichert. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.' },
+        { heading: '4. Hosting', text: 'Unsere Website wird bei einem Dienstleister mit Serverstandort innerhalb der EU gehostet. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).' },
+        { heading: '5. Ihre Rechte', text: 'Sie haben jederzeit das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie ein Widerspruchsrecht. Zudem steht Ihnen ein Beschwerderecht bei einer Aufsichtsbehörde zu.' },
+        { heading: '6. Speicherdauer', text: 'Wir speichern personenbezogene Daten nur so lange, wie es für die genannten Zwecke oder aufgrund gesetzlicher Aufbewahrungsfristen erforderlich ist.' },
+      ],
+    };
+  }
+
+  renderVals() {
+    const icon = (p) => React.createElement('svg', { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }, React.createElement('path', { d: p.d }), ...(p.extra || []));
+    const page = this.state.page;
+    const legal = (page === 'impressum' || page === 'datenschutz') ? this.legalContent(page) : { kicker: '', title: '', note: '', blocks: [] };
+    return {
+      rootRef: this.rootRef,
+      year: new Date().getFullYear(),
+      showDots: (this.props.showNavPanel ?? true) && page === 'home',
+      noSubmit: (e) => e.preventDefault(),
+      navHome: this.go('home'),
+      navUeber: this.go('ueber-uns'),
+      navLeistungen: this.go('leistungen'),
+      navTeam: this.go('team'),
+      navKarriere: this.go('karriere'),
+      navKontakt: this.go('kontakt'),
+      navImpressum: this.go('impressum'),
+      navDatenschutz: this.go('datenschutz'),
+      isHome: page === 'home',
+      isUeber: page === 'ueber-uns',
+      isLeistungen: page === 'leistungen',
+      isTeam: page === 'team',
+      isKarriere: page === 'karriere',
+      isKontakt: page === 'kontakt',
+      isLegal: page === 'impressum' || page === 'datenschutz',
+      legalKicker: legal.kicker,
+      legalTitle: legal.title,
+      legalNote: legal.note,
+      legalBlocks: legal.blocks,
+      menu: [
+        { label: 'Über uns', go: this.go('ueber-uns') },
+        { label: 'Leistungen', go: this.go('leistungen') },
+        { label: 'Team', go: this.go('team') },
+        { label: 'Karriere', go: this.go('karriere') },
+      ],
+      marqueeItems: this.marquee(),
+      dots: this.sectionIds.map((id, i) => ({ i, href: '#' + id, label: id })),
+      values: [
+        { num: '01', delay: 0, title: 'Systemischer Ansatz', text: 'Wir sehen nicht das isolierte Problem, sondern das ganze System: Beziehungen, Muster und Wechselwirkungen in ihrem Kontext.' },
+        { num: '02', delay: 90, title: 'Ressourcenorientierung', text: 'Jede Familie trägt eigene Lösungen bereits in sich. Wir helfen, sie sichtbar zu machen und behutsam zu aktivieren.' },
+        { num: '03', delay: 180, title: 'Hilfe zur Selbsthilfe', text: 'Unser Ziel ist nicht Abhängigkeit, sondern Selbstwirksamkeit – Schritt für Schritt zurück in die eigene Kraft.' },
+      ],
+      services: [
+        { num: '01', delay: 0, tag: '§ 31 SGB VIII', title: 'Sozialpädagogische Familienhilfe', text: 'Intensive, nachhaltige Begleitung im Alltag – bei Erziehungsfragen, in Krisen und beim Lösen struktureller Konflikte.' },
+        { num: '02', delay: 70, tag: '§ 30 SGB VIII', title: 'Erziehungsbeistandschaft', text: 'Individuelle Unterstützung von Kindern und Jugendlichen bei Entwicklungsfragen – unter Einbezug des sozialen Umfelds.' },
+        { num: '03', delay: 140, tag: '§ 27 Abs. 3', title: 'Aufsuchende Familientherapie', text: 'Systemische Beratung direkt im Zuhause, um festgefahrene Beziehungs- und Kommunikationsmuster aufzulösen.' },
+        { num: '04', delay: 210, tag: 'Diagnostik & Klärung', title: 'Clearing', text: 'Kurzfristige, intensive Einschätzung einer Krisensituation – für eine fundierte, passgenaue Hilfeempfehlung.' },
+      ],
+      servicesFull: [
+        { delay: 0, tag: '§ 31 SGB VIII', title: 'Sozialpädagogische Familienhilfe', text: 'Wir begleiten Familien über einen längeren Zeitraum intensiv in ihrem Alltag. Ziel ist es, Erziehungskompetenzen zu stärken, Krisen zu bewältigen und tragfähige Strukturen aufzubauen – so, dass die Familie am Ende wieder eigenständig trägt.', points: ['Für Familien mit anhaltendem Unterstützungsbedarf', 'Aufsuchend im häuslichen Umfeld', 'Stärkung von Alltag, Erziehung und Kommunikation'] },
+        { delay: 70, tag: '§ 30 SGB VIII', title: 'Erziehungsbeistandschaft', text: 'Kinder und Jugendliche erhalten eine feste Bezugsperson, die sie bei Entwicklungsaufgaben, in der Schule und im sozialen Umfeld begleitet – bei gleichzeitigem Einbezug der Familie und des Umfelds.', points: ['Für Kinder und Jugendliche ab dem Schulalter', 'Verlässliche 1:1-Bezugsbegleitung', 'Förderung von Selbstständigkeit und Perspektiven'] },
+        { delay: 140, tag: '§ 27 Abs. 3 SGB VIII', title: 'Aufsuchende Familientherapie', text: 'Systemische, therapeutisch fundierte Beratung direkt im Zuhause der Familie. Wir arbeiten mit dem gesamten Familiensystem, um festgefahrene Muster zu verstehen und neue Wege der Verständigung zu eröffnen.', points: ['Für Familien in verfestigten Konfliktdynamiken', 'Systemisch-therapeutischer Ansatz', 'Im vertrauten häuslichen Rahmen'] },
+        { delay: 210, tag: 'Diagnostik & Klärung', title: 'Clearing', text: 'In einem klar begrenzten Zeitraum schätzen wir eine Krisen- oder Gefährdungssituation fachlich ein und erarbeiten gemeinsam mit dem Jugendamt eine fundierte Empfehlung für die passende weitere Hilfe.', points: ['Kurzfristig und intensiv', 'Fundierte Einschätzung der Ausgangslage', 'Klare Handlungsempfehlung für den Hilfeplan'] },
+      ],
+      process: [
+        { num: '01', delay: 0, title: 'Erstkontakt', text: 'Anfrage durch das Jugendamt oder die Familie. Wir klären Anliegen, Rahmen und Passung in einem unverbindlichen Gespräch.' },
+        { num: '02', delay: 80, title: 'Hilfeplan', text: 'Gemeinsam mit allen Beteiligten werden Ziele und Umfang der Hilfe im Hilfeplangespräch (§ 36) festgelegt.' },
+        { num: '03', delay: 160, title: 'Begleitung', text: 'Die passende Fachkraft beginnt die Arbeit – verlässlich, ressourcenorientiert und regelmäßig reflektiert.' },
+        { num: '04', delay: 240, title: 'Verselbstständigung', text: 'Schritt für Schritt ziehen wir uns zurück, sobald die Familie wieder eigenständig trägt.' },
+      ],
+      stats: [
+        { delay: 0, value: 'seit 2009', label: 'als freier Träger der Jugendhilfe tätig' },
+        { delay: 80, value: '30+', label: 'pädagogische und therapeutische Fachkräfte' },
+        { delay: 160, value: '4', label: 'Landkreise im Einzugsgebiet' },
+        { delay: 240, value: '400+', label: 'begleitete Familien und junge Menschen' },
+      ],
+      leitbild: [
+        { delay: 0, title: 'Wer wir sind', text: 'Ein unabhängiger, gemeinnütziger Träger, der sich der Kinder-, Jugend- und Familienhilfe verschrieben hat – ohne wirtschaftliches Gewinnstreben, dafür mit einem klaren fachlichen Anspruch.' },
+        { delay: 80, title: 'Was uns leitet', text: 'Wir glauben an die Würde und die Entwicklungsfähigkeit jedes Menschen. Nicht Defizite stehen im Mittelpunkt, sondern die Ressourcen, die in jeder Familie bereits angelegt sind.' },
+        { delay: 160, title: 'Wie wir wirken', text: 'Wir arbeiten aufsuchend, verlässlich und im engen Zusammenspiel mit Jugendämtern, Schulen und weiteren Beteiligten – transparent und immer im Interesse des Kindeswohls.' },
+      ],
+      quality: [
+        { delay: 0, title: 'Betriebserlaubnis § 45', text: 'Wir arbeiten nach den Standards des SGB VIII und den Vorgaben der zuständigen Aufsichtsbehörden.' },
+        { delay: 80, title: 'Schweigepflicht', text: 'Der Schutz sensibler Daten und das Sozialgeheimnis haben für uns oberste Priorität.' },
+        { delay: 160, title: 'Qualitätsentwicklung', text: 'Regelmäßige Supervision, Fortbildung und Fallreflexion sichern die fachliche Qualität unserer Arbeit.' },
+      ],
+      roles: [
+        { delay: 0, title: 'Sozialpädagogik', text: 'Grundständig ausgebildete Fachkräfte für die Begleitung im Alltag und die Arbeit mit dem Hilfeplan.' },
+        { delay: 70, title: 'Systemische Beratung', text: 'Zusatzqualifiziert für die Arbeit mit Familiensystemen, Kommunikations- und Beziehungsdynamiken.' },
+        { delay: 140, title: 'Psychologie', text: 'Fachliche Einschätzung, Diagnostik und Unterstützung in besonders belasteten Situationen.' },
+        { delay: 210, title: 'Erziehung & Pädagogik', text: 'Erfahrene Kräfte für die alltagsnahe pädagogische Begleitung von Kindern und Jugendlichen.' },
+      ],
+      teamValues: [
+        { delay: 0, title: 'Feste Bezugssysteme', text: 'Jede Familie hat eine verlässliche feste Ansprechperson. Beziehung ist bei uns keine Formalität, sondern Grundlage der Arbeit.' },
+        { delay: 80, title: 'Supervision & Reflexion', text: 'Regelmäßige Fallsupervision schützt vor Betriebsblindheit und sichert fachliche Qualität – für die Familien und für uns.' },
+        { delay: 160, title: 'Auf Augenhöhe – auch intern', text: 'Flache Hierarchien, echte Mitgestaltung und gegenseitiger Rückhalt prägen unsere Zusammenarbeit.' },
+      ],
+      benefits: [
+        { delay: 0, title: 'Sinn statt Verwaltung', text: 'Ihre Zeit fließt in Menschen, nicht in Bürokratie – wir halten den Verwaltungsaufwand bewusst gering.' },
+        { delay: 70, title: 'Kleine Teams', text: 'Verlässliche Strukturen, kurze Wege und echte Mitsprache statt anonymer Großorganisation.' },
+        { delay: 140, title: 'Entwicklung', text: 'Fortbildungen, systemische Zusatzqualifikationen und Supervision gehören für uns selbstverständlich dazu.' },
+        { delay: 210, title: 'Faire Bedingungen', text: 'Tarifnahe Vergütung, flexible Zeitmodelle und Rücksicht auf Ihre eigene Lebenssituation.' },
+      ],
+      jobs: [
+        { delay: 0, type: 'Vollzeit / Teilzeit', title: 'Fachkraft Sozialpädagogik (m/w/d)', text: 'Für die aufsuchende Familienhilfe und Erziehungsbeistandschaft im Einzugsgebiet.' },
+        { delay: 80, type: 'Teilzeit', title: 'Fachkraft Systemische Familientherapie (m/w/d)', text: 'Für die aufsuchende Familientherapie mit systemischem Schwerpunkt.' },
+        { delay: 160, type: 'Honorarbasis', title: 'Pädagogische Honorarkraft (m/w/d)', text: 'Für die flexible pädagogische Begleitung einzelner Kinder und Jugendlicher.' },
+      ],
+      contacts: [
+        { label: 'Telefon', value: '+49 (0) 123 456789', icon: icon({ d: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z' }) },
+        { label: 'E-Mail', value: 'info@festung-familie.de', icon: icon({ d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', extra: [React.createElement('polyline', { key: 'p', points: '22,6 12,13 2,6' })] }) },
+        { label: 'Zentrale', value: 'Musterstraße 123, 48431 Rheine', icon: icon({ d: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z', extra: [React.createElement('circle', { key: 'c', cx: 12, cy: 10, r: 3 })] }) },
+      ],
+    };
+  }
+
+  marquee() {
+    const words = ['Wertschätzung', 'Auf Augenhöhe', 'Ressourcenorientiert', 'Systemisch', 'Verlässlich', 'Nah am Menschen'];
+    const kids = [];
+    words.forEach((w, i) => {
+      kids.push(React.createElement('span', { key: 'w' + i, style: { fontFamily: "'Newsreader',serif", fontStyle: 'italic', fontSize: '1.7rem', padding: '0 40px', whiteSpace: 'nowrap' } }, w));
+      kids.push(React.createElement('span', { key: 'd' + i, style: { color: 'var(--accent)', fontSize: '1.2rem' } }, '\u2022'));
+    });
+    return React.createElement('span', { style: { display: 'inline-flex', alignItems: 'center' } }, ...kids);
+  }
+}
+</script>
+</body>
+</html>
